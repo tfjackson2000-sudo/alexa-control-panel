@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="User-friendly smart home control panel for triggering commonly used Amazon Alexa routines via webhooks." />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Alexa Routines Control Panel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ring" aria-hidden="true">
+          <span class="brand-dot"></span>
+        </div>
+        <div>
+          <h1>Alexa Control Panel</h1>
+          <p class="subtitle" id="greetingText">Welcome home</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="clock-pill" id="clockDisplay" aria-label="Current time">--:--</div>
+
+        <button class="icon-btn" id="btnHelp" title="How to connect Alexa" aria-label="How to connect Alexa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+
+        <button class="icon-btn" id="btnActivity" title="Activity Log" aria-label="Activity Log">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span class="badge-dot" id="activityBadge" hidden></span>
+        </button>
+
+        <button class="icon-btn" id="btnTheme" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="icon-btn" id="btnSettings" title="Settings & Backup" aria-label="Settings & Backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <button class="primary-btn" id="btnAddRoutine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Routine</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Strip -->
+    <section class="status-strip" aria-label="Control panel summary">
+      <div class="stat-pill">
+        <span class="stat-dot live"></span>
+        <span><strong id="linkedCount">0</strong> Linked</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot demo"></span>
+        <span><strong id="demoCount">0</strong> Demo / Unlinked</span>
+      </div>
+      <div class="stat-pill stat-hint" id="setupHint">
+        Click any card to run, or click the pencil icon to link a webhook URL.
+      </div>
+    </section>
+
+    <!-- Controls Bar: Search & Category Filters -->
+    <section class="controls-bar" aria-label="Filter routines">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" placeholder="Search routines (e.g. Good Morning, lights, movie)..." autocomplete="off" />
+      </div>
+
+      <div class="category-pills" id="categoryPills" role="tablist" aria-label="Routine categories">
+        <button class="pill active" data-category="all" role="tab" aria-selected="true">All</button>
+        <button class="pill" data-category="favorites" role="tab" aria-selected="false">★ Favorites</button>
+        <button class="pill" data-category="Daily" role="tab" aria-selected="false">Daily</button>
+        <button class="pill" data-category="Lighting" role="tab" aria-selected="false">Lighting</button>
+        <button class="pill" data-category="Entertainment" role="tab" aria-selected="false">Entertainment</button>
+        <button class="pill" data-category="Security" role="tab" aria-selected="false">Security</button>
+        <button class="pill" data-category="Climate" role="tab" aria-selected="false">Climate</button>
+      </div>
+    </section>
+
+    <!-- Routine Cards Grid -->
+    <main>
+      <div class="routines-grid" id="routinesGrid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <p>No routines match your current filter.</p>
+        <button class="secondary-btn" id="btnClearFilter">Show all routines</button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Saved locally in your browser — webhook tokens are never committed to GitHub.</span>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Routine Modal -->
+  <div class="modal-backdrop" id="routineModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="routineModalTitle">
+      <div class="modal-header">
+        <h2 id="routineModalTitle">Edit Routine</h2>
+        <button class="icon-btn close-modal" data-close="routineModal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="routineForm" class="modal-body">
+        <input type="hidden" id="routineId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="routineName">Routine Name</label>
+            <input type="text" id="routineName" required maxlength="48" placeholder="e.g. Good Morning" />
+          </div>
+          <div class="form-group">
+            <label for="routineCategory">Category</label>
+            <select id="routineCategory">
+              <option value="Daily">Daily</option>
+              <option value="Lighting">Lighting</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Security">Security</option>
+              <option value="Climate">Climate</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="routineDesc">Description</label>
+          <input type="text" id="routineDesc" maxlength="100" placeholder="e.g. Lights to 70%, weather report, news briefing" />
+        </div>
+
+        <div class="form-group">
+          <label>Icon</label>
+          <div class="icon-picker" id="iconPicker"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="routineProvider">Trigger Provider</label>
+            <select id="routineProvider">
+              <option value="webhook">Direct Webhook URL (Any)</option>
+              <option value="voicemonkey">Voice Monkey (Device ID)</option>
+              <option value="vsh">Virtual Smart Home (URL Routine Trigger)</option>
+              <option value="homeassistant">Home Assistant Webhook</option>
+              <option value="ifttt">IFTTT Webhook</option>
+            </select>
+          </div>
+          <div class="form-group" id="methodGroup">
+            <label for="routineMethod">HTTP Method</label>
+            <select id="routineMethod">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="webhookUrlGroup">
+          <label for="routineWebhook" id="webhookLabel">Webhook URL</label>
+          <input type="url" id="routineWebhook" placeholder="https://..." />
+          <small class="help-text" id="webhookHelp">Leave blank to run in Demo Mode until you link Alexa.</small>
+        </div>
+
+        <div class="form-group" id="voiceMonkeyGroup" hidden>
+          <label for="routineVmDevice">Voice Monkey Device ID</label>
+          <input type="text" id="routineVmDevice" placeholder="e.g. good-morning" />
+          <small class="help-text">Uses the Voice Monkey API Token saved in Settings.</small>
+        </div>
+
+        <div class="form-group" id="payloadGroup" hidden>
+          <label for="routinePayload">Optional JSON Payload (POST)</label>
+          <textarea id="routinePayload" rows="2" placeholder='{"source": "alexa-panel"}'></textarea>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="routineConfirm" />
+          <label for="routineConfirm">Ask for confirmation before running this routine</label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="danger-btn" id="btnDeleteRoutine" hidden>Delete</button>
+          <div class="spacer"></div>
+          <button type="button" class="secondary-btn close-modal" data-close="routineModal">Cancel</button>
+          <button type="submit" class="primary-btn">Save Routine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Settings &amp; Backup</h2>
+        <button class="icon-btn close-modal" data-close="settingsModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="settingVmToken">Voice Monkey API Token (Optional)</label>
+          <input type="password" id="settingVmToken" placeholder="Paste your Voice Monkey token..." autocomplete="off" />
+          <small class="help-text">Stored only in this browser's localStorage. Used by routines set to Voice Monkey.</small>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="settingNoCors" checked />
+          <label for="settingNoCors">Use <code>no-cors</code> fallback (recommended for GitHub Pages webhooks)</label>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="settingConfirmSecurity" />
+          <label for="settingConfirmSecurity">Always confirm before running Security routines</label>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="backup-section">
+          <h3>Backup &amp; Sync Across Devices</h3>
+          <p class="help-text">Export your routines and webhook links as a JSON file to import on another phone, tablet, or browser.</p>
+          <div class="button-row">
+            <button type="button" class="secondary-btn" id="btnExport">Export JSON</button>
+            <label class="secondary-btn file-btn">
+              Import JSON
+              <input type="file" id="inputImport" accept="application/json" hidden />
+            </label>
+            <button type="button" class="danger-btn" id="btnResetDefaults">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="spacer"></div>
+          <button type="button" class="secondary-btn close-modal" data-close="settingsModal">Cancel</button>
+          <button type="button" class="primary-btn" id="btnSaveSettings">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / Setup Guide Modal -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-header">
+        <h2 id="helpModalTitle">How to Connect Your Alexa Routines</h2>
+        <button class="icon-btn close-modal" data-close="helpModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body guide-body">
+        <p>Amazon Alexa does not allow static websites to trigger routines directly without a webhook bridge. Pick any of these free/popular bridges:</p>
+
+        <div class="guide-card">
+          <h3>Option 1: Voice Monkey (Easiest for Alexa)</h3>
+          <ol>
+            <li>Enable the <strong>Voice Monkey</strong> skill in the Alexa app and create virtual devices (e.g., <code>good-morning</code>).</li>
+            <li>In the Alexa app, open your Routine → <strong>When this happens</strong> → <strong>Smart Home</strong> → select your Voice Monkey device.</li>
+            <li>Copy your Voice Monkey API Token into <strong>Settings</strong> here, then edit a routine card, pick <em>Voice Monkey</em>, and enter its Device ID.</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h3>Option 2: Virtual Smart Home (URL Routine Trigger)</h3>
+          <ol>
+            <li>Enable the <strong>URL Routine Trigger</strong> skill in the Alexa app and create a trigger at <code>virtualsmarthome.xyz</code>.</li>
+            <li>Link that virtual doorbell to your Alexa Routine in the Alexa app.</li>
+            <li>Edit a routine card here, select <em>Virtual Smart Home</em>, and paste the generated trigger URL.</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h3>Option 3: Home Assistant / IFTTT / Any Webhook</h3>
+          <ol>
+            <li>Create a Webhook automation in Home Assistant, IFTTT, Make, or Zapier that triggers your Alexa routine or smart devices.</li>
+            <li>Edit a routine card, paste the webhook URL, and choose <code>GET</code> or <code>POST</code> (with optional JSON payload).</li>
+          </ol>
+        </div>
+
+        <div class="modal-footer">
+          <div class="spacer"></div>
+          <button type="button" class="primary-btn close-modal" data-close="helpModal">Got it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Log Drawer -->
+  <div class="drawer-backdrop" id="activityDrawer" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="activityTitle">
+      <div class="modal-header">
+        <h2 id="activityTitle">Recent Activity</h2>
+        <button class="icon-btn close-modal" data-close="activityDrawer" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="activityList"></div>
+      <div class="drawer-footer">
+        <button type="button" class="secondary-btn" id="btnClearLog">Clear Log</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

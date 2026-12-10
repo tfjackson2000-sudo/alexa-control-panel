@@ -1,0 +1,4 @@
+.DS_Store
+Thumbs.db
+*.backup.json
+alexa-control-panel-backup*.json
