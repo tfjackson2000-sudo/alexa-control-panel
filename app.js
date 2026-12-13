@@ -6,6 +6,7 @@
     SETTINGS: 'alexa_panel_settings_v1',
     LOG: 'alexa_panel_log_v1',
     THEME: 'alexa_panel_theme_v1',
+    LAYOUT: 'alexa_panel_layout_v1',
   };
 
   const ICONS = [
@@ -230,6 +231,9 @@
     btnTheme: document.getElementById('btnTheme'),
     themeIconSun: document.getElementById('themeIconSun'),
     themeIconMoon: document.getElementById('themeIconMoon'),
+    btnLayout: document.getElementById('btnLayout'),
+    layoutIconCompact: document.getElementById('layoutIconCompact'),
+    layoutIconDetailed: document.getElementById('layoutIconDetailed'),
     // Routine modal
     routineModal: document.getElementById('routineModal'),
     routineModalTitle: document.getElementById('routineModalTitle'),
@@ -296,6 +300,21 @@
     localStorage.setItem(STORAGE_KEYS.THEME, theme);
     el.themeIconSun.hidden = theme === 'light';
     el.themeIconMoon.hidden = theme === 'dark';
+  }
+
+  // Layout (compact button grid vs detailed cards)
+  function initLayout() {
+    const saved = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'compact';
+    applyLayout(saved);
+  }
+
+  function applyLayout(mode) {
+    const isCompact = mode !== 'detailed';
+    el.routinesGrid.classList.toggle('compact', isCompact);
+    localStorage.setItem(STORAGE_KEYS.LAYOUT, isCompact ? 'compact' : 'detailed');
+    el.layoutIconCompact.hidden = !isCompact;
+    el.layoutIconDetailed.hidden = isCompact;
+    el.btnLayout.title = isCompact ? 'Switch to Detailed Cards' : 'Switch to Compact Buttons';
   }
 
   // Clock & Greeting
@@ -586,7 +605,7 @@
     el.routineCategory.value = existing ? existing.category : 'Daily';
     el.routineDesc.value = existing ? existing.description : '';
     selectedIcon = existing ? (existing.icon || '⚡') : '☀️';
-    el.routineProvider.value = existing ? (existing.provider || 'webhook') : 'webhook';
+    el.routineProvider.value = existing ? (existing.provider || 'webhook') : 'vsh';
     el.routineMethod.value = existing ? (existing.method || 'GET') : 'GET';
     el.routineWebhook.value = existing ? (existing.webhookUrl || '') : '';
     el.routineVmDevice.value = existing ? (existing.vmDevice || '') : '';
@@ -809,6 +828,11 @@
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
+    el.btnLayout.addEventListener('click', () => {
+      const isCompact = el.routinesGrid.classList.contains('compact');
+      applyLayout(isCompact ? 'detailed' : 'compact');
+    });
+
     el.iconPicker.addEventListener('click', (e) => {
       const btn = e.target.closest('.icon-option');
       if (!btn) return;
@@ -856,6 +880,7 @@
 
   // Initialize
   initTheme();
+  initLayout();
   updateClock();
   setInterval(updateClock, 15000);
   bindEvents();

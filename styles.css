@@ -344,8 +344,75 @@ body {
 /* Routine Grid */
 .routines-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+/* Compact button-grid mode (default) */
+.routines-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  gap: 10px;
+}
+
+.routines-grid.compact .routine-card {
+  padding: 12px 12px 11px;
+  gap: 8px;
+  border-radius: 14px;
+}
+
+.routines-grid.compact .card-top {
+  align-items: center;
+  gap: 6px;
+}
+
+.routines-grid.compact .card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 1.15rem;
+}
+
+.routines-grid.compact .card-tools {
+  gap: 2px;
+}
+
+.routines-grid.compact .card-tool-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.routines-grid.compact .card-tool-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.routines-grid.compact .card-title {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.routines-grid.compact .card-desc {
+  display: none;
+}
+
+.routines-grid.compact .card-footer {
+  padding-top: 6px;
+  border-top: 0;
+  font-size: 0.72rem;
+}
+
+.routines-grid.compact .cat-tag {
+  padding: 2px 7px;
+  font-size: 0.68rem;
+}
+
+.routines-grid.compact .last-run {
+  display: none;
 }
 
 .routine-card {
@@ -837,12 +904,82 @@ code {
 }
 
 @media (max-width: 640px) {
-  .form-row {
-    grid-template-columns: 1fr;
+  .app-shell {
+    padding: 12px 12px 28px;
+    gap: 11px;
+  }
+  .topbar {
+    gap: 10px;
+  }
+  .brand-ring {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-dot {
+    width: 18px;
+    height: 18px;
+  }
+  .brand h1 {
+    font-size: 1.1rem;
+  }
+  .subtitle {
+    font-size: 0.78rem;
+  }
+  .topbar-actions {
+    gap: 7px;
+    width: 100%;
+  }
+  .topbar-actions .primary-btn {
+    margin-left: auto;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .status-strip {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    gap: 10px;
   }
   .stat-hint {
-    margin-left: 0;
+    display: none;
+  }
+  .controls-bar {
+    gap: 8px;
+  }
+  .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .search-box input {
+    padding: 8px 12px 8px 36px;
+    font-size: 0.86rem;
+  }
+  .category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
     width: 100%;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .category-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .pill {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+  .routines-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
   }
   .clock-pill {
     display: none;
