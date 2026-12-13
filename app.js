@@ -202,6 +202,7 @@
     vmToken: '',
     noCorsFallback: true,
     confirmSecurity: false,
+    sortMode: 'lastUsed', // 'lastUsed' | 'custom'
   };
 
   // State
@@ -211,6 +212,8 @@
   let activeCategory = 'all';
   let searchQuery = '';
   let selectedIcon = '☀️';
+  let isReorderMode = false;
+  let dragState = null;
 
   // DOM Elements
   const el = {
@@ -234,6 +237,10 @@
     btnLayout: document.getElementById('btnLayout'),
     layoutIconCompact: document.getElementById('layoutIconCompact'),
     layoutIconDetailed: document.getElementById('layoutIconDetailed'),
+    btnReorder: document.getElementById('btnReorder'),
+    reorderBanner: document.getElementById('reorderBanner'),
+    btnSortLastUsed: document.getElementById('btnSortLastUsed'),
+    btnDoneReorder: document.getElementById('btnDoneReorder'),
     // Routine modal
     routineModal: document.getElementById('routineModal'),
     routineModalTitle: document.getElementById('routineModalTitle'),
@@ -353,6 +360,100 @@
     return new Date(iso).toLocaleDateString();
   }
 
+  function getOrderedRoutines(list) {
+    if (settings.sortMode === 'custom') {
+      return [...list];
+    }
+    return [...list].sort((a, b) => {
+      const timeA = a.lastRun ? new Date(a.lastRun).getTime() : 0;
+      const timeB = b.lastRun ? new Date(b.lastRun).getTime() : 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return Number(b.favorite) - Number(a.favorite);
+    });
+  }
+
+  function setReorderMode(enabled) {
+    isReorderMode = enabled;
+    el.routinesGrid.classList.toggle('reordering', enabled);
+    el.btnReorder.classList.toggle('active-mode', enabled);
+    el.reorderBanner.hidden = !enabled;
+    if (enabled && settings.sortMode !== 'custom') {
+      // Snapshot current visual order so dragging starts smoothly from what's on screen
+      routines = getOrderedRoutines(routines);
+    }
+  }
+
+  function startPointerDrag(e, card, routineId) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('[data-action]')) return;
+
+    const rect = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+    ghost.className = `${card.className} drag-ghost`;
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    document.body.appendChild(ghost);
+
+    card.classList.add('dragging-source');
+
+    dragState = {
+      id: routineId,
+      card,
+      ghost,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      moved: false,
+    };
+
+    try { card.setPointerCapture(e.pointerId); } catch {}
+    e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragState) return;
+    e.preventDefault();
+
+    const { ghost, offsetX, offsetY, id } = dragState;
+    ghost.style.left = `${e.clientX - offsetX}px`;
+    ghost.style.top = `${e.clientY - offsetY}px`;
+    dragState.moved = true;
+
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const overCard = target?.closest?.('.routine-card');
+    if (!overCard || overCard.dataset.id === id) return;
+
+    const fromIdx = routines.findIndex((r) => r.id === id);
+    const toIdx = routines.findIndex((r) => r.id === overCard.dataset.id);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+    const [movedItem] = routines.splice(fromIdx, 1);
+    routines.splice(toIdx, 0, movedItem);
+    settings.sortMode = 'custom';
+
+    // Reorder DOM nodes directly without losing pointer capture
+    if (fromIdx < toIdx) {
+      overCard.after(dragState.card);
+    } else {
+      overCard.before(dragState.card);
+    }
+  }
+
+  function endPointerDrag() {
+    if (!dragState) return;
+    const { card, ghost, moved } = dragState;
+    card.classList.remove('dragging-source');
+    ghost.remove();
+    dragState = null;
+
+    if (moved) {
+      settings.sortMode = 'custom';
+      saveState();
+      showToast('Button order saved.', 'info');
+    }
+  }
+
   // Render Grid
   function renderRoutines() {
     const linked = routines.filter(isRoutineLinked).length;
@@ -370,13 +471,7 @@
       return true;
     });
 
-    // Sort most recently used first, then favorites first
-    const sorted = [...filtered].sort((a, b) => {
-      const timeA = a.lastRun ? new Date(a.lastRun).getTime() : 0;
-      const timeB = b.lastRun ? new Date(b.lastRun).getTime() : 0;
-      if (timeB !== timeA) return timeB - timeA;
-      return Number(b.favorite) - Number(a.favorite);
-    });
+    const sorted = getOrderedRoutines(filtered);
 
     el.routinesGrid.innerHTML = '';
     el.emptyState.hidden = sorted.length > 0;
@@ -415,6 +510,12 @@
         </div>
       `;
 
+      card.addEventListener('pointerdown', (evt) => {
+        if (isReorderMode) {
+          startPointerDrag(evt, card, r.id);
+        }
+      });
+
       card.addEventListener('click', (evt) => {
         const toolBtn = evt.target.closest('[data-action]');
         if (toolBtn) {
@@ -424,6 +525,7 @@
           if (action === 'edit') openRoutineModal(r.id);
           return;
         }
+        if (isReorderMode) return;
         triggerRoutine(r.id, card);
       });
 
@@ -837,6 +939,29 @@
       const isCompact = el.routinesGrid.classList.contains('compact');
       applyLayout(isCompact ? 'detailed' : 'compact');
     });
+
+    el.btnReorder.addEventListener('click', () => {
+      setReorderMode(!isReorderMode);
+    });
+
+    el.btnDoneReorder.addEventListener('click', () => {
+      setReorderMode(false);
+    });
+
+    el.btnSortLastUsed.addEventListener('click', () => {
+      settings.sortMode = 'lastUsed';
+      saveState();
+      setReorderMode(false);
+      renderRoutines();
+      showToast('Auto-sorting by last used.', 'info');
+    });
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('touchmove', (e) => {
+      if (dragState) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('pointerup', endPointerDrag);
+    window.addEventListener('pointercancel', endPointerDrag);
 
     el.iconPicker.addEventListener('click', (e) => {
       const btn = e.target.closest('.icon-option');
