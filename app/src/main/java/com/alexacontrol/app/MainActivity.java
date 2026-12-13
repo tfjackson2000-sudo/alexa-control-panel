@@ -96,7 +96,10 @@ public class MainActivity extends AppCompatActivity {
 
         // Only allow pull-to-refresh when WebView is scrolled to the very top
         swipeRefresh.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
-        swipeRefresh.setOnRefreshListener(() -> webView.reload());
+        swipeRefresh.setOnRefreshListener(() -> {
+            webView.clearCache(true);
+            webView.reload();
+        });
 
         swipeRefresh.addView(webView, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,

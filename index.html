@@ -7,7 +7,1063 @@
   <meta name="theme-color" content="#0b1120" />
   <title>Alexa Routines Control Panel</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <style>
+:root {
+  --bg: #0b1120;
+  --bg-elevated: #111a2e;
+  --bg-card: #16223a;
+  --bg-card-hover: #1c2b49;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.45);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --accent-glow: rgba(56, 189, 248, 0.25);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(2, 132, 199, 0.45);
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-glow: rgba(2, 132, 199, 0.15);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.1), transparent 36%);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #38bdf8, #2563eb);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 22px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+.brand-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 3px solid #7dd3fc;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clock-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+.badge-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.primary-btn, .secondary-btn, .danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s, opacity 0.15s;
+}
+
+.primary-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+}
+
+.secondary-btn {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.secondary-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.danger-btn {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.danger-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.primary-btn:active, .secondary-btn:active, .danger-btn:active {
+  transform: scale(0.98);
+}
+
+/* Status Strip */
+.status-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+
+.stat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.stat-dot.live {
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.stat-dot.demo {
+  background: var(--warning);
+}
+
+.stat-hint {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 14px 10px 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.category-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pill:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.pill.active {
+  background: var(--accent);
+  color: #0b1120;
+  border-color: transparent;
+}
+
+[data-theme="light"] .pill.active {
+  color: #ffffff;
+}
+
+/* Routine Grid */
+.routines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+/* Ultra-compact button-grid mode (default) */
+.routines-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.routines-grid.compact .routine-card {
+  padding: 9px 9px 8px;
+  gap: 6px;
+  border-radius: 12px;
+}
+
+.routines-grid.compact .card-top {
+  align-items: center;
+  gap: 4px;
+}
+
+.routines-grid.compact .card-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.routines-grid.compact .card-tools {
+  gap: 1px;
+}
+
+.routines-grid.compact .card-tool-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.routines-grid.compact .card-tool-btn[data-action="favorite"] {
+  display: none;
+}
+
+.routines-grid.compact .card-tool-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.routines-grid.compact .card-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.routines-grid.compact .card-desc {
+  display: none;
+}
+
+.routines-grid.compact .card-footer {
+  padding-top: 2px;
+  border-top: 0;
+  font-size: 0.65rem;
+}
+
+.routines-grid.compact .cat-tag {
+  display: none;
+}
+
+.routines-grid.compact .last-run {
+  display: none;
+}
+
+/* Reorder Mode & Dragging */
+.icon-btn.active-mode {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.reorder-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid var(--border-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.reorder-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sm-btn {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  border-radius: 8px;
+}
+
+.routines-grid.reordering .routine-card {
+  touch-action: none;
+  cursor: grab;
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.routine-card.dragging-source {
+  opacity: 0.28;
+  transform: scale(0.95);
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  margin: 0;
+  transform: scale(1.05);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.65), 0 0 0 2px var(--accent);
+  opacity: 0.96;
+}
+
+.routine-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+
+.routine-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--cat-color, var(--accent));
+  opacity: 0.85;
+}
+
+.routine-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.routine-card:active {
+  transform: scale(0.985);
+}
+
+.routine-card.running {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow), var(--shadow);
+}
+
+.routine-card.success-flash {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25), var(--shadow);
+}
+
+.routine-card.error-flash {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), var(--shadow);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cat-color, #38bdf8) 16%, transparent);
+  color: var(--cat-color, var(--accent));
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.card-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-tool-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.card-tool-btn:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text);
+}
+
+.card-tool-btn.fav-active {
+  color: #fbbf24;
+}
+
+.card-tool-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card-desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  min-height: 2.4em;
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.cat-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat-color, #38bdf8) 14%, transparent);
+  color: var(--cat-color, var(--accent));
+  font-weight: 600;
+}
+
+.link-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.link-status.is-live {
+  color: var(--success);
+}
+
+.last-run {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Category colors */
+.cat-Daily { --cat-color: #38bdf8; }
+.cat-Lighting { --cat-color: #fbbf24; }
+.cat-Entertainment { --cat-color: #c084fc; }
+.cat-Security { --cat-color: #34d399; }
+.cat-Climate { --cat-color: #fb7185; }
+
+/* Empty state & Footer */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-muted);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Modals & Drawer */
+.modal-backdrop, .drawer-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(2, 6, 23, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.drawer-backdrop {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+  margin: auto;
+}
+
+.modal-wide {
+  max-width: 640px;
+}
+
+.drawer {
+  width: 100%;
+  max-width: 390px;
+  height: 100vh;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Forms */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.form-check input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.help-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+
+.icon-option {
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.icon-option:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.backup-section h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Guide cards */
+.guide-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.guide-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.guide-card h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.guide-card ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.14);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+/* Activity log items */
+.log-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+}
+
+.log-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.log-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.log-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.log-badge.live { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+.log-badge.demo { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.log-badge.error { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+  max-width: 340px;
+}
+
+.toast {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideUp 0.2s ease-out;
+}
+
+.toast.success { border-left: 4px solid var(--success); }
+.toast.info { border-left: 4px solid var(--accent); }
+.toast.warning { border-left: 4px solid var(--warning); }
+.toast.error { border-left: 4px solid var(--danger); }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 12px 12px 28px;
+    gap: 11px;
+  }
+  .topbar {
+    gap: 10px;
+  }
+  .brand-ring {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-dot {
+    width: 18px;
+    height: 18px;
+  }
+  .brand h1 {
+    font-size: 1.1rem;
+  }
+  .subtitle {
+    font-size: 0.78rem;
+  }
+  .topbar-actions {
+    gap: 7px;
+    width: 100%;
+  }
+  .topbar-actions .primary-btn {
+    margin-left: auto;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .status-strip {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    gap: 10px;
+  }
+  .stat-hint {
+    display: none;
+  }
+  .controls-bar {
+    gap: 8px;
+  }
+  .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .search-box input {
+    padding: 8px 12px 8px 36px;
+    font-size: 0.86rem;
+  }
+  .category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .category-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .pill {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+  .routines-grid.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .clock-pill {
+    display: none;
+  }
+}
+
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -318,6 +1374,1027 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=3"></script>
+  <script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    ROUTINES: 'alexa_panel_routines_v1',
+    SETTINGS: 'alexa_panel_settings_v1',
+    LOG: 'alexa_panel_log_v1',
+    THEME: 'alexa_panel_theme_v1',
+    LAYOUT: 'alexa_panel_layout_v1',
+  };
+
+  const ICONS = [
+    '☀️', '🌙', '🏠', '🚪', '🎬', '🍽️', '💻', '💡',
+    '🔌', '🕯️', '🎉', '❄️', '🔥', '🔒', '🎵', '☕',
+    '🛏️', '📺', '🛡️', '🌿', '📢', '⏰', '🧹', '🐾'
+  ];
+
+  const DEFAULT_ROUTINES = [
+    {
+      id: 'good-morning',
+      name: 'Good Morning',
+      description: 'Warm lights on 70%, weather forecast & daily news briefing.',
+      category: 'Daily',
+      icon: '☀️',
+      favorite: true,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'good-night',
+      name: 'Good Night',
+      description: 'Turn off all lights, lock smart doors & play sleep sounds.',
+      category: 'Daily',
+      icon: '🌙',
+      favorite: true,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'leaving-home',
+      name: 'Leaving Home',
+      description: 'All lights off, arm Alexa Guard & set thermostat to Eco.',
+      category: 'Security',
+      icon: '🚪',
+      favorite: true,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: true,
+      lastRun: null,
+    },
+    {
+      id: 'welcome-home',
+      name: 'Welcome Home',
+      description: 'Entryway & living room lights on, disarm away alerts.',
+      category: 'Security',
+      icon: '🏠',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'movie-time',
+      name: 'Movie Time',
+      description: 'Dim living room lights to 15%, turn on TV & Do Not Disturb.',
+      category: 'Entertainment',
+      icon: '🎬',
+      favorite: true,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'dinner-time',
+      name: 'Dinner Time',
+      description: 'Dining lights warm 60% & announce dinner across Echo devices.',
+      category: 'Daily',
+      icon: '🍽️',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'focus-mode',
+      name: 'Focus / Work Mode',
+      description: 'Cool bright desk lighting, Do Not Disturb & focus music.',
+      category: 'Daily',
+      icon: '💻',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'all-lights-off',
+      name: 'All Lights Off',
+      description: 'Immediately switch off every smart light in the house.',
+      category: 'Lighting',
+      icon: '🔌',
+      favorite: true,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'all-lights-on',
+      name: 'All Lights On',
+      description: 'Turn on all main room lights to 100% brightness.',
+      category: 'Lighting',
+      icon: '💡',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'relax-evening',
+      name: 'Wind Down',
+      description: 'Soft amber accent lights & calm ambient background music.',
+      category: 'Lighting',
+      icon: '🕯️',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'party-mode',
+      name: 'Party Mode',
+      description: 'Colorful living room scene & upbeat playlist at 60% volume.',
+      category: 'Entertainment',
+      icon: '🎉',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+    {
+      id: 'cool-down',
+      name: 'Eco Climate / Cool Down',
+      description: 'Set thermostat to comfort target & turn on smart fans.',
+      category: 'Climate',
+      icon: '❄️',
+      favorite: false,
+      provider: 'webhook',
+      method: 'GET',
+      webhookUrl: '',
+      vmDevice: '',
+      payload: '',
+      confirm: false,
+      lastRun: null,
+    },
+  ];
+
+  const DEFAULT_SETTINGS = {
+    vmToken: '',
+    noCorsFallback: true,
+    confirmSecurity: false,
+    sortMode: 'lastUsed', // 'lastUsed' | 'custom'
+  };
+
+  // State
+  let routines = loadJSON(STORAGE_KEYS.ROUTINES, DEFAULT_ROUTINES);
+  let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
+  let activityLog = loadJSON(STORAGE_KEYS.LOG, []);
+  let activeCategory = 'all';
+  let searchQuery = '';
+  let selectedIcon = '☀️';
+  let isReorderMode = false;
+  let dragState = null;
+
+  // DOM Elements
+  const el = {
+    greetingText: document.getElementById('greetingText'),
+    clockDisplay: document.getElementById('clockDisplay'),
+    linkedCount: document.getElementById('linkedCount'),
+    demoCount: document.getElementById('demoCount'),
+    searchInput: document.getElementById('searchInput'),
+    categoryPills: document.getElementById('categoryPills'),
+    routinesGrid: document.getElementById('routinesGrid'),
+    emptyState: document.getElementById('emptyState'),
+    btnClearFilter: document.getElementById('btnClearFilter'),
+    btnAddRoutine: document.getElementById('btnAddRoutine'),
+    btnSettings: document.getElementById('btnSettings'),
+    btnHelp: document.getElementById('btnHelp'),
+    btnActivity: document.getElementById('btnActivity'),
+    activityBadge: document.getElementById('activityBadge'),
+    btnTheme: document.getElementById('btnTheme'),
+    themeIconSun: document.getElementById('themeIconSun'),
+    themeIconMoon: document.getElementById('themeIconMoon'),
+    btnLayout: document.getElementById('btnLayout'),
+    layoutIconCompact: document.getElementById('layoutIconCompact'),
+    layoutIconDetailed: document.getElementById('layoutIconDetailed'),
+    btnReorder: document.getElementById('btnReorder'),
+    reorderBanner: document.getElementById('reorderBanner'),
+    btnSortLastUsed: document.getElementById('btnSortLastUsed'),
+    btnDoneReorder: document.getElementById('btnDoneReorder'),
+    // Routine modal
+    routineModal: document.getElementById('routineModal'),
+    routineModalTitle: document.getElementById('routineModalTitle'),
+    routineForm: document.getElementById('routineForm'),
+    routineId: document.getElementById('routineId'),
+    routineName: document.getElementById('routineName'),
+    routineCategory: document.getElementById('routineCategory'),
+    routineDesc: document.getElementById('routineDesc'),
+    iconPicker: document.getElementById('iconPicker'),
+    routineProvider: document.getElementById('routineProvider'),
+    routineMethod: document.getElementById('routineMethod'),
+    methodGroup: document.getElementById('methodGroup'),
+    webhookUrlGroup: document.getElementById('webhookUrlGroup'),
+    webhookLabel: document.getElementById('webhookLabel'),
+    webhookHelp: document.getElementById('webhookHelp'),
+    routineWebhook: document.getElementById('routineWebhook'),
+    voiceMonkeyGroup: document.getElementById('voiceMonkeyGroup'),
+    routineVmDevice: document.getElementById('routineVmDevice'),
+    payloadGroup: document.getElementById('payloadGroup'),
+    routinePayload: document.getElementById('routinePayload'),
+    routineConfirm: document.getElementById('routineConfirm'),
+    btnDeleteRoutine: document.getElementById('btnDeleteRoutine'),
+    // Settings modal
+    settingsModal: document.getElementById('settingsModal'),
+    settingVmToken: document.getElementById('settingVmToken'),
+    settingNoCors: document.getElementById('settingNoCors'),
+    settingConfirmSecurity: document.getElementById('settingConfirmSecurity'),
+    btnSaveSettings: document.getElementById('btnSaveSettings'),
+    btnExport: document.getElementById('btnExport'),
+    inputImport: document.getElementById('inputImport'),
+    btnResetDefaults: document.getElementById('btnResetDefaults'),
+    // Help & Activity
+    helpModal: document.getElementById('helpModal'),
+    activityDrawer: document.getElementById('activityDrawer'),
+    activityList: document.getElementById('activityList'),
+    btnClearLog: document.getElementById('btnClearLog'),
+    toastContainer: document.getElementById('toastContainer'),
+  };
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return structuredClone(fallback);
+      return JSON.parse(raw);
+    } catch {
+      return structuredClone(fallback);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEYS.ROUTINES, JSON.stringify(routines));
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEYS.LOG, JSON.stringify(activityLog.slice(0, 40)));
+  }
+
+  // Theme
+  function initTheme() {
+    const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+    applyTheme(saved);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(STORAGE_KEYS.THEME, theme);
+    el.themeIconSun.hidden = theme === 'light';
+    el.themeIconMoon.hidden = theme === 'dark';
+  }
+
+  // Layout (compact button grid vs detailed cards)
+  function initLayout() {
+    const saved = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'compact';
+    applyLayout(saved);
+  }
+
+  function applyLayout(mode) {
+    const isCompact = mode !== 'detailed';
+    el.routinesGrid.classList.toggle('compact', isCompact);
+    localStorage.setItem(STORAGE_KEYS.LAYOUT, isCompact ? 'compact' : 'detailed');
+    el.layoutIconCompact.hidden = !isCompact;
+    el.layoutIconDetailed.hidden = isCompact;
+    el.btnLayout.title = isCompact ? 'Switch to Detailed Cards' : 'Switch to Compact Buttons';
+  }
+
+  // Clock & Greeting
+  function updateClock() {
+    const now = new Date();
+    const hour = now.getHours();
+    let greeting = 'Good Evening';
+    if (hour < 12) greeting = 'Good Morning';
+    else if (hour < 18) greeting = 'Good Afternoon';
+    el.greetingText.textContent = `${greeting} — Tap a routine to run`;
+    el.clockDisplay.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Determine effective trigger URL for a routine
+  function resolveTriggerUrl(routine) {
+    if (routine.provider === 'voicemonkey') {
+      const device = (routine.vmDevice || '').trim();
+      const token = (settings.vmToken || '').trim();
+      if (!device || !token) return null;
+      return `https://api-v2.voicemonkey.io/trigger?token=${encodeURIComponent(token)}&device=${encodeURIComponent(device)}`;
+    }
+    const url = (routine.webhookUrl || '').trim();
+    return url || null;
+  }
+
+  function isRoutineLinked(routine) {
+    return Boolean(resolveTriggerUrl(routine));
+  }
+
+  function formatRelativeTime(iso) {
+    if (!iso) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diffSec < 60) return 'Just now';
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return new Date(iso).toLocaleDateString();
+  }
+
+  function getOrderedRoutines(list) {
+    if (settings.sortMode === 'custom') {
+      return [...list];
+    }
+    return [...list].sort((a, b) => {
+      const timeA = a.lastRun ? new Date(a.lastRun).getTime() : 0;
+      const timeB = b.lastRun ? new Date(b.lastRun).getTime() : 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return Number(b.favorite) - Number(a.favorite);
+    });
+  }
+
+  function setReorderMode(enabled) {
+    isReorderMode = enabled;
+    el.routinesGrid.classList.toggle('reordering', enabled);
+    el.btnReorder.classList.toggle('active-mode', enabled);
+    el.reorderBanner.hidden = !enabled;
+    if (enabled && settings.sortMode !== 'custom') {
+      // Snapshot current visual order so dragging starts smoothly from what's on screen
+      routines = getOrderedRoutines(routines);
+    }
+  }
+
+  function startPointerDrag(e, card, routineId) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('[data-action]')) return;
+
+    const rect = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+    ghost.className = `${card.className} drag-ghost`;
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    document.body.appendChild(ghost);
+
+    card.classList.add('dragging-source');
+
+    dragState = {
+      id: routineId,
+      card,
+      ghost,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      moved: false,
+    };
+
+    try { card.setPointerCapture(e.pointerId); } catch {}
+    e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragState) return;
+    e.preventDefault();
+
+    const { ghost, offsetX, offsetY, id } = dragState;
+    ghost.style.left = `${e.clientX - offsetX}px`;
+    ghost.style.top = `${e.clientY - offsetY}px`;
+    dragState.moved = true;
+
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const overCard = target?.closest?.('.routine-card');
+    if (!overCard || overCard.dataset.id === id) return;
+
+    const fromIdx = routines.findIndex((r) => r.id === id);
+    const toIdx = routines.findIndex((r) => r.id === overCard.dataset.id);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+    const [movedItem] = routines.splice(fromIdx, 1);
+    routines.splice(toIdx, 0, movedItem);
+    settings.sortMode = 'custom';
+
+    // Reorder DOM nodes directly without losing pointer capture
+    if (fromIdx < toIdx) {
+      overCard.after(dragState.card);
+    } else {
+      overCard.before(dragState.card);
+    }
+  }
+
+  function endPointerDrag() {
+    if (!dragState) return;
+    const { card, ghost, moved } = dragState;
+    card.classList.remove('dragging-source');
+    ghost.remove();
+    dragState = null;
+
+    if (moved) {
+      settings.sortMode = 'custom';
+      saveState();
+      showToast('Button order saved.', 'info');
+    }
+  }
+
+  // Render Grid
+  function renderRoutines() {
+    const linked = routines.filter(isRoutineLinked).length;
+    el.linkedCount.textContent = String(linked);
+    el.demoCount.textContent = String(routines.length - linked);
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = routines.filter((r) => {
+      if (activeCategory === 'favorites' && !r.favorite) return false;
+      if (activeCategory !== 'all' && activeCategory !== 'favorites' && r.category !== activeCategory) return false;
+      if (q) {
+        const hay = `${r.name} ${r.description} ${r.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sorted = getOrderedRoutines(filtered);
+
+    el.routinesGrid.innerHTML = '';
+    el.emptyState.hidden = sorted.length > 0;
+
+    for (const r of sorted) {
+      const linkedNow = isRoutineLinked(r);
+      const card = document.createElement('article');
+      card.className = `routine-card cat-${r.category}`;
+      card.dataset.id = r.id;
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `Run ${r.name} routine`);
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">${escapeHtml(r.icon || '⚡')}</div>
+          <div class="card-tools">
+            <button type="button" class="card-tool-btn ${r.favorite ? 'fav-active' : ''}" data-action="favorite" title="${r.favorite ? 'Remove favorite' : 'Add to favorites'}" aria-label="Toggle favorite">
+              <svg viewBox="0 0 24 24" fill="${r.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="card-tool-btn" data-action="edit" title="Edit routine & webhook" aria-label="Edit routine">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3 class="card-title">${escapeHtml(r.name)}</h3>
+          <p class="card-desc">${escapeHtml(r.description || 'Trigger this Alexa routine.')}</p>
+        </div>
+        <div class="card-footer">
+          <span class="cat-tag">${escapeHtml(r.category)}</span>
+          <span class="link-status ${linkedNow ? 'is-live' : ''}">
+            ${linkedNow ? '● Live' : '○ Demo'}
+            ${r.lastRun ? `<span class="last-run">· ${formatRelativeTime(r.lastRun)}</span>` : ''}
+          </span>
+        </div>
+      `;
+
+      card.addEventListener('pointerdown', (evt) => {
+        if (isReorderMode) {
+          startPointerDrag(evt, card, r.id);
+        }
+      });
+
+      card.addEventListener('click', (evt) => {
+        const toolBtn = evt.target.closest('[data-action]');
+        if (toolBtn) {
+          evt.stopPropagation();
+          const action = toolBtn.dataset.action;
+          if (action === 'favorite') toggleFavorite(r.id);
+          if (action === 'edit') openRoutineModal(r.id);
+          return;
+        }
+        if (isReorderMode) return;
+        triggerRoutine(r.id, card);
+      });
+
+      card.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          triggerRoutine(r.id, card);
+        }
+      });
+
+      el.routinesGrid.appendChild(card);
+    }
+  }
+
+  function toggleFavorite(id) {
+    const item = routines.find((r) => r.id === id);
+    if (!item) return;
+    item.favorite = !item.favorite;
+    saveState();
+    renderRoutines();
+  }
+
+  // Trigger Routine
+  async function triggerRoutine(id, cardEl) {
+    const routine = routines.find((r) => r.id === id);
+    if (!routine) return;
+
+    const needsConfirm = routine.confirm || (settings.confirmSecurity && routine.category === 'Security');
+    if (needsConfirm && !window.confirm(`Run "${routine.name}"?`)) {
+      return;
+    }
+
+    const url = resolveTriggerUrl(routine);
+    cardEl?.classList.add('running');
+
+    if (!url) {
+      // Demo mode simulation
+      await new Promise((res) => setTimeout(res, 260));
+      routine.lastRun = new Date().toISOString();
+      addLog(routine.name, 'demo', 'Simulated in Demo Mode (link a webhook to trigger Alexa)');
+      saveState();
+      cardEl?.classList.remove('running');
+      flashCard(cardEl, 'success-flash');
+      showToast(`Demo: "${routine.name}" triggered. Click ✎ to link a webhook.`, 'warning');
+      renderRoutines();
+      return;
+    }
+
+    const method = routine.provider === 'voicemonkey' ? 'GET' : (routine.method || 'GET');
+    const fetchOpts = { method };
+
+    if (method === 'POST' && routine.payload && routine.payload.trim()) {
+      fetchOpts.headers = { 'Content-Type': 'application/json' };
+      fetchOpts.body = routine.payload.trim();
+    }
+
+    try {
+      const response = await fetch(url, fetchOpts);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      routine.lastRun = new Date().toISOString();
+      addLog(routine.name, 'live', `Triggered via ${method} (HTTP ${response.status})`);
+      saveState();
+      cardEl?.classList.remove('running');
+      flashCard(cardEl, 'success-flash');
+      showToast(`"${routine.name}" sent to Alexa!`, 'success');
+      renderRoutines();
+    } catch (err) {
+      // Many Alexa webhook services (Voice Monkey, URL Routine Trigger, IFTTT) omit CORS headers.
+      // Retry with mode: 'no-cors' when enabled so the request still fires from GitHub Pages.
+      if (settings.noCorsFallback && err instanceof TypeError) {
+        try {
+          const noCorsOpts = { method, mode: 'no-cors' };
+          if (method === 'POST' && routine.payload && routine.payload.trim()) {
+            noCorsOpts.body = routine.payload.trim();
+          }
+          await fetch(url, noCorsOpts);
+          routine.lastRun = new Date().toISOString();
+          addLog(routine.name, 'live', `Sent via ${method} (no-cors mode)`);
+          saveState();
+          cardEl?.classList.remove('running');
+          flashCard(cardEl, 'success-flash');
+          showToast(`"${routine.name}" sent to Alexa!`, 'success');
+          renderRoutines();
+          return;
+        } catch (fallbackErr) {
+          logTriggerError(routine, cardEl, fallbackErr);
+          return;
+        }
+      }
+      logTriggerError(routine, cardEl, err);
+    }
+  }
+
+  function logTriggerError(routine, cardEl, err) {
+    cardEl?.classList.remove('running');
+    flashCard(cardEl, 'error-flash');
+    const msg = err?.message || 'Network error';
+    addLog(routine.name, 'error', `Failed: ${msg}`);
+    saveState();
+    showToast(`Failed to run "${routine.name}": ${msg}`, 'error');
+  }
+
+  function flashCard(cardEl, cls) {
+    if (!cardEl) return;
+    cardEl.classList.add(cls);
+    setTimeout(() => cardEl.classList.remove(cls), 900);
+  }
+
+  // Activity Log
+  function addLog(name, status, detail) {
+    activityLog.unshift({
+      name,
+      status,
+      detail,
+      timestamp: new Date().toISOString(),
+    });
+    if (activityLog.length > 40) activityLog.length = 40;
+    el.activityBadge.hidden = false;
+    renderActivityLog();
+  }
+
+  function renderActivityLog() {
+    if (activityLog.length === 0) {
+      el.activityList.innerHTML = '<p class="help-text">No routines triggered yet.</p>';
+      return;
+    }
+    el.activityList.innerHTML = activityLog.map((item) => `
+      <div class="log-item">
+        <div class="log-item-top">
+          <span>${escapeHtml(item.name)}</span>
+          <span class="log-badge ${item.status}">${item.status}</span>
+        </div>
+        <div class="log-meta">
+          <span>${escapeHtml(item.detail)}</span>
+          <span>${new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Routine Add / Edit Modal
+  function renderIconPicker() {
+    el.iconPicker.innerHTML = ICONS.map((ic) => `
+      <button type="button" class="icon-option ${ic === selectedIcon ? 'selected' : ''}" data-icon="${ic}">${ic}</button>
+    `).join('');
+  }
+
+  function updateProviderFields() {
+    const provider = el.routineProvider.value;
+    const isVM = provider === 'voicemonkey';
+    el.voiceMonkeyGroup.hidden = !isVM;
+    el.webhookUrlGroup.hidden = isVM;
+    el.methodGroup.hidden = isVM;
+
+    if (provider === 'vsh') {
+      el.webhookLabel.textContent = 'Virtual Smart Home Trigger URL';
+      el.routineWebhook.placeholder = 'https://www.virtualsmarthome.xyz/url_routine_trigger/activate.php?trigger=...';
+      el.webhookHelp.textContent = 'Paste the activation URL generated by URL Routine Trigger.';
+    } else if (provider === 'homeassistant') {
+      el.webhookLabel.textContent = 'Home Assistant Webhook URL';
+      el.routineWebhook.placeholder = 'https://your-ha-instance/api/webhook/your_webhook_id';
+      el.routineMethod.value = 'POST';
+      el.webhookHelp.textContent = 'Home Assistant webhooks typically use POST.';
+    } else if (provider === 'ifttt') {
+      el.webhookLabel.textContent = 'IFTTT Maker Webhook URL';
+      el.routineWebhook.placeholder = 'https://maker.ifttt.com/trigger/event_name/with/key/your_key';
+      el.webhookHelp.textContent = 'Paste your IFTTT Webhooks URL.';
+    } else {
+      el.webhookLabel.textContent = 'Webhook URL';
+      el.routineWebhook.placeholder = 'https://...';
+      el.webhookHelp.textContent = 'Leave blank to run in Demo Mode until you link Alexa.';
+    }
+
+    el.payloadGroup.hidden = isVM || el.routineMethod.value !== 'POST';
+  }
+
+  function openRoutineModal(id = null) {
+    const existing = id ? routines.find((r) => r.id === id) : null;
+    el.routineModalTitle.textContent = existing ? 'Edit Routine' : 'Add New Routine';
+    el.routineId.value = existing ? existing.id : '';
+    el.routineName.value = existing ? existing.name : '';
+    el.routineCategory.value = existing ? existing.category : 'Daily';
+    el.routineDesc.value = existing ? existing.description : '';
+    selectedIcon = existing ? (existing.icon || '⚡') : '☀️';
+    el.routineProvider.value = existing ? (existing.provider || 'webhook') : 'vsh';
+    el.routineMethod.value = existing ? (existing.method || 'GET') : 'GET';
+    el.routineWebhook.value = existing ? (existing.webhookUrl || '') : '';
+    el.routineVmDevice.value = existing ? (existing.vmDevice || '') : '';
+    el.routinePayload.value = existing ? (existing.payload || '') : '';
+    el.routineConfirm.checked = Boolean(existing?.confirm);
+    el.btnDeleteRoutine.hidden = !existing;
+
+    renderIconPicker();
+    updateProviderFields();
+    openModal(el.routineModal);
+    el.routineName.focus();
+  }
+
+  function saveRoutineFromForm(evt) {
+    evt.preventDefault();
+    const id = el.routineId.value;
+    const payload = el.routinePayload.value.trim();
+
+    if (el.routineMethod.value === 'POST' && payload) {
+      try {
+        JSON.parse(payload);
+      } catch {
+        showToast('JSON Payload is not valid JSON.', 'error');
+        return;
+      }
+    }
+
+    const data = {
+      name: el.routineName.value.trim(),
+      category: el.routineCategory.value,
+      description: el.routineDesc.value.trim(),
+      icon: selectedIcon,
+      provider: el.routineProvider.value,
+      method: el.routineMethod.value,
+      webhookUrl: el.routineWebhook.value.trim(),
+      vmDevice: el.routineVmDevice.value.trim(),
+      payload,
+      confirm: el.routineConfirm.checked,
+    };
+
+    if (!data.name) return;
+
+    if (id) {
+      const idx = routines.findIndex((r) => r.id === id);
+      if (idx !== -1) {
+        routines[idx] = { ...routines[idx], ...data };
+      }
+      showToast(`Updated "${data.name}"`, 'info');
+    } else {
+      routines.push({
+        id: `custom-${Date.now()}`,
+        favorite: false,
+        lastRun: null,
+        ...data,
+      });
+      showToast(`Added "${data.name}"`, 'success');
+    }
+
+    saveState();
+    renderRoutines();
+    closeModal(el.routineModal);
+  }
+
+  function deleteCurrentRoutine() {
+    const id = el.routineId.value;
+    const target = routines.find((r) => r.id === id);
+    if (!target) return;
+    if (!window.confirm(`Delete "${target.name}"?`)) return;
+    routines = routines.filter((r) => r.id !== id);
+    saveState();
+    renderRoutines();
+    closeModal(el.routineModal);
+    showToast(`Deleted "${target.name}"`, 'info');
+  }
+
+  // Settings & Backup
+  function openSettingsModal() {
+    el.settingVmToken.value = settings.vmToken || '';
+    el.settingNoCors.checked = settings.noCorsFallback !== false;
+    el.settingConfirmSecurity.checked = Boolean(settings.confirmSecurity);
+    openModal(el.settingsModal);
+  }
+
+  function saveSettings() {
+    settings.vmToken = el.settingVmToken.value.trim();
+    settings.noCorsFallback = el.settingNoCors.checked;
+    settings.confirmSecurity = el.settingConfirmSecurity.checked;
+    saveState();
+    renderRoutines();
+    closeModal(el.settingsModal);
+    showToast('Settings saved locally.', 'success');
+  }
+
+  function exportConfig() {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      routines,
+      settings,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'alexa-control-panel-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup exported as JSON.', 'info');
+  }
+
+  function importConfig(evt) {
+    const file = evt.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.routines)) throw new Error('Invalid backup format');
+        routines = parsed.routines;
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+        }
+        saveState();
+        renderRoutines();
+        closeModal(el.settingsModal);
+        showToast(`Imported ${routines.length} routines.`, 'success');
+      } catch (err) {
+        showToast(`Import failed: ${err.message}`, 'error');
+      } finally {
+        el.inputImport.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetDefaults() {
+    if (!window.confirm('Reset all routines and settings back to defaults?')) return;
+    routines = structuredClone(DEFAULT_ROUTINES);
+    settings = structuredClone(DEFAULT_SETTINGS);
+    activityLog = [];
+    saveState();
+    renderRoutines();
+    renderActivityLog();
+    closeModal(el.settingsModal);
+    showToast('Reset to default routines.', 'info');
+  }
+
+  // Modal Helpers
+  function openModal(modalEl) {
+    modalEl.hidden = false;
+  }
+
+  function closeModal(modalEl) {
+    modalEl.hidden = true;
+  }
+
+  // Toast
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    el.toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.2s';
+      setTimeout(() => toast.remove(), 220);
+    }, 3200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  // Event Listeners
+  function bindEvents() {
+    el.searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderRoutines();
+    });
+
+    el.categoryPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      for (const pill of el.categoryPills.querySelectorAll('.pill')) {
+        const isActive = pill === btn;
+        pill.classList.toggle('active', isActive);
+        pill.setAttribute('aria-selected', String(isActive));
+      }
+      renderRoutines();
+    });
+
+    el.btnClearFilter.addEventListener('click', () => {
+      searchQuery = '';
+      el.searchInput.value = '';
+      activeCategory = 'all';
+      for (const pill of el.categoryPills.querySelectorAll('.pill')) {
+        const isAll = pill.dataset.category === 'all';
+        pill.classList.toggle('active', isAll);
+        pill.setAttribute('aria-selected', String(isAll));
+      }
+      renderRoutines();
+    });
+
+    el.btnAddRoutine.addEventListener('click', () => openRoutineModal(null));
+    el.btnSettings.addEventListener('click', openSettingsModal);
+    el.btnHelp.addEventListener('click', () => openModal(el.helpModal));
+    el.btnActivity.addEventListener('click', () => {
+      el.activityBadge.hidden = true;
+      renderActivityLog();
+      openModal(el.activityDrawer);
+    });
+
+    el.btnTheme.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    el.btnLayout.addEventListener('click', () => {
+      const isCompact = el.routinesGrid.classList.contains('compact');
+      applyLayout(isCompact ? 'detailed' : 'compact');
+    });
+
+    el.btnReorder.addEventListener('click', () => {
+      setReorderMode(!isReorderMode);
+    });
+
+    el.btnDoneReorder.addEventListener('click', () => {
+      setReorderMode(false);
+    });
+
+    el.btnSortLastUsed.addEventListener('click', () => {
+      settings.sortMode = 'lastUsed';
+      saveState();
+      setReorderMode(false);
+      renderRoutines();
+      showToast('Auto-sorting by last used.', 'info');
+    });
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('touchmove', (e) => {
+      if (dragState) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('pointerup', endPointerDrag);
+    window.addEventListener('pointercancel', endPointerDrag);
+
+    el.iconPicker.addEventListener('click', (e) => {
+      const btn = e.target.closest('.icon-option');
+      if (!btn) return;
+      selectedIcon = btn.dataset.icon;
+      renderIconPicker();
+    });
+
+    el.routineProvider.addEventListener('change', updateProviderFields);
+    el.routineMethod.addEventListener('change', updateProviderFields);
+    el.routineForm.addEventListener('submit', saveRoutineFromForm);
+    el.btnDeleteRoutine.addEventListener('click', deleteCurrentRoutine);
+
+    el.btnSaveSettings.addEventListener('click', saveSettings);
+    el.btnExport.addEventListener('click', exportConfig);
+    el.inputImport.addEventListener('change', importConfig);
+    el.btnResetDefaults.addEventListener('click', resetDefaults);
+
+    el.btnClearLog.addEventListener('click', () => {
+      activityLog = [];
+      saveState();
+      renderActivityLog();
+    });
+
+    // Close modals on backdrop click or close button
+    document.querySelectorAll('.close-modal').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.close;
+        const modalEl = document.getElementById(targetId);
+        if (modalEl) closeModal(modalEl);
+      });
+    });
+
+    [el.routineModal, el.settingsModal, el.helpModal, el.activityDrawer].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        [el.routineModal, el.settingsModal, el.helpModal, el.activityDrawer].forEach(closeModal);
+      }
+    });
+  }
+
+  // Initialize
+  initTheme();
+  initLayout();
+  updateClock();
+  setInterval(updateClock, 15000);
+  bindEvents();
+  renderRoutines();
+  renderActivityLog();
+})();
+
+</script>
 </body>
 </html>
