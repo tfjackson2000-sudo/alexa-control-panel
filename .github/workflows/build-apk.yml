@@ -55,7 +55,15 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle-build.log
+          STATUS=${PIPESTATUS[0]}
+          if [ $STATUS -ne 0 ]; then
+            ERR=$(grep -E "(FAILURE:|What went wrong:|> |error:)" gradle-build.log | tail -n 15 | tr '\n' ' ')
+            echo "::error::Gradle failed: $ERR"
+            exit $STATUS
+          fi
 
       - name: Prepare APK file
         run: cp app/build/outputs/apk/debug/app-debug.apk AlexaControlPanel.apk
