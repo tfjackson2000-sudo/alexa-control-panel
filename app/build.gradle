@@ -2,19 +2,36 @@ plugins {
     id 'com.android.application'
 }
 
+def ciRunNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
 android {
     namespace 'com.alexacontrol.app'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.alexacontrol.app"
         minSdk 26
-        targetSdk 34
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() : 1)
-        versionName "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: '0'}"
+        targetSdk 35
+        versionCode 100 + ciRunNumber
+        versionName "1.0.${ciRunNumber}"
+    }
+
+    signingConfigs {
+        debug {
+            def fixedKeystore = file("debug.keystore")
+            if (fixedKeystore.exists()) {
+                storeFile fixedKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
         }
@@ -28,5 +45,6 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 }
