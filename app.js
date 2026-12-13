@@ -370,8 +370,13 @@
       return true;
     });
 
-    // Sort favorites first when viewing "all"
-    const sorted = [...filtered].sort((a, b) => Number(b.favorite) - Number(a.favorite));
+    // Sort most recently used first, then favorites first
+    const sorted = [...filtered].sort((a, b) => {
+      const timeA = a.lastRun ? new Date(a.lastRun).getTime() : 0;
+      const timeB = b.lastRun ? new Date(b.lastRun).getTime() : 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return Number(b.favorite) - Number(a.favorite);
+    });
 
     el.routinesGrid.innerHTML = '';
     el.emptyState.hidden = sorted.length > 0;

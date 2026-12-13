@@ -1,0 +1,54 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Assemble Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare APK file
+        run: cp app/build/outputs/apk/debug/app-debug.apk AlexaControlPanel.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="Latest Alexa Control Panel Android build from commit ${GITHUB_SHA::7}."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest AlexaControlPanel.apk --clobber
+            gh release edit latest --title "Alexa Control Panel (Latest Build)" --notes "$NOTES"
+          else
+            gh release create latest AlexaControlPanel.apk --title "Alexa Control Panel (Latest Build)" --notes "$NOTES" --latest
+          fi
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlexaControlPanel-debug-apk
+          path: AlexaControlPanel.apk
+          retention-days: 30

@@ -2,3 +2,8 @@
 Thumbs.db
 *.backup.json
 alexa-control-panel-backup*.json
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
