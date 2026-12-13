@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                intent.setType("*/*");
                 filePickerLauncher.launch(Intent.createChooser(intent, "Import Backup JSON"));
                 return true;
             }
@@ -98,7 +98,9 @@ public class MainActivity extends AppCompatActivity {
         swipeRefresh.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
         swipeRefresh.setOnRefreshListener(() -> webView.reload());
 
-        swipeRefresh.addView(webView);
+        swipeRefresh.addView(webView, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(swipeRefresh);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
