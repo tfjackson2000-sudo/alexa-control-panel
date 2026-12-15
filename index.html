@@ -333,6 +333,47 @@ body {
   background: rgba(56, 189, 248, 0.2);
 }
 
+/* Cloud Sync */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sync-pill.synced {
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+}
+
+.sync-pill.syncing {
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+.sync-pill.error {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.sync-section h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.sync-section .help-text a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
 /* Controls Bar */
 .controls-bar {
   display: flex;
@@ -1188,6 +1229,7 @@ code {
       <div class="stat-pill stat-hint" id="setupHint">
         Click any card to run, or click the pencil icon to link a webhook URL.
       </div>
+      <button type="button" class="sync-pill" id="syncStatusPill" hidden title="Tap to sync with cloud">☁ Synced</button>
       <a class="vsh-quick-link" href="https://www.virtualsmarthome.xyz/url_routine_trigger/" target="_blank" rel="noopener noreferrer" title="Open Virtual Smart Home to add routine triggers">VSH Triggers ↗</a>
     </section>
 
@@ -1355,6 +1397,26 @@ code {
 
         <hr class="divider" />
 
+        <div class="sync-section">
+          <h3>Cloud Sync (Mirror App &amp; Webpage)</h3>
+          <p class="help-text">Auto-sync your routines &amp; button order across your phone and PC using a private GitHub Gist. <a href="https://github.com/settings/tokens/new?scopes=gist&description=Alexa+Control+Panel+Sync" target="_blank" rel="noopener noreferrer">Create GitHub Token (gist) ↗</a></p>
+          <div class="form-group" style="margin-top:8px;">
+            <label for="settingGistToken">GitHub Token (gist scope)</label>
+            <input type="password" id="settingGistToken" placeholder="ghp_... (paste same token on each device)" autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-top:8px;">
+            <label for="settingGistId">Sync Gist ID (Auto-detected)</label>
+            <input type="text" id="settingGistId" placeholder="Leave blank — auto-found after first sync" autocomplete="off" />
+          </div>
+          <div class="button-row">
+            <button type="button" class="secondary-btn sm-btn" id="btnSyncNow">Sync Now</button>
+            <button type="button" class="secondary-btn sm-btn" id="btnSyncPush">Push to Cloud</button>
+            <button type="button" class="secondary-btn sm-btn" id="btnSyncPull">Pull from Cloud</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
         <div class="backup-section">
           <h3>Backup &amp; Sync Across Devices</h3>
           <p class="help-text">Export your routines and webhook links as a JSON file to import on another phone, tablet, or browser.</p>
@@ -1448,7 +1510,10 @@ code {
     LOG: 'alexa_panel_log_v1',
     THEME: 'alexa_panel_theme_v1',
     LAYOUT: 'alexa_panel_layout_v1',
+    UPDATED_AT: 'alexa_panel_updated_at_v1',
   };
+
+  const GIST_FILENAME = 'alexa-control-panel-sync.json';
 
   const ICONS = [
     '☀️', '🌙', '🏠', '🚪', '🎬', '🍽️', '💻', '💡',
@@ -1644,17 +1709,22 @@ code {
     noCorsFallback: true,
     confirmSecurity: false,
     sortMode: 'lastUsed', // 'lastUsed' | 'custom'
+    gistToken: '',
+    gistId: '',
   };
 
   // State
   let routines = loadJSON(STORAGE_KEYS.ROUTINES, DEFAULT_ROUTINES);
   let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
   let activityLog = loadJSON(STORAGE_KEYS.LOG, []);
+  let localUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || '0');
   let activeCategory = 'all';
   let searchQuery = '';
   let selectedIcon = '☀️';
   let isReorderMode = false;
   let dragState = null;
+  let syncPushTimer = null;
+  let isSyncing = false;
 
   // DOM Elements
   const el = {
@@ -1711,6 +1781,12 @@ code {
     settingVmToken: document.getElementById('settingVmToken'),
     settingNoCors: document.getElementById('settingNoCors'),
     settingConfirmSecurity: document.getElementById('settingConfirmSecurity'),
+    settingGistToken: document.getElementById('settingGistToken'),
+    settingGistId: document.getElementById('settingGistId'),
+    btnSyncNow: document.getElementById('btnSyncNow'),
+    btnSyncPush: document.getElementById('btnSyncPush'),
+    btnSyncPull: document.getElementById('btnSyncPull'),
+    syncStatusPill: document.getElementById('syncStatusPill'),
     btnSaveSettings: document.getElementById('btnSaveSettings'),
     btnExport: document.getElementById('btnExport'),
     inputImport: document.getElementById('inputImport'),
@@ -1733,10 +1809,190 @@ code {
     }
   }
 
-  function saveState() {
+  function saveState(options = {}) {
+    const { touch = true, push = true } = options;
+    if (touch) {
+      localUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(localUpdatedAt));
+    }
     localStorage.setItem(STORAGE_KEYS.ROUTINES, JSON.stringify(routines));
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
     localStorage.setItem(STORAGE_KEYS.LOG, JSON.stringify(activityLog.slice(0, 40)));
+    if (push && settings.gistToken) {
+      scheduleGistPush();
+    }
+  }
+
+  // Private GitHub Gist Auto-Sync
+  function setSyncPill(state, label) {
+    if (!el.syncStatusPill) return;
+    if (!settings.gistToken) {
+      el.syncStatusPill.hidden = true;
+      return;
+    }
+    el.syncStatusPill.hidden = false;
+    el.syncStatusPill.className = `sync-pill ${state}`;
+    el.syncStatusPill.textContent = label;
+  }
+
+  function gistHeaders(token) {
+    return {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    };
+  }
+
+  function buildSyncPayload() {
+    return {
+      updatedAt: localUpdatedAt || Date.now(),
+      routines,
+      sortMode: settings.sortMode || 'lastUsed',
+      layout: localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'compact',
+      vmToken: settings.vmToken || '',
+      noCorsFallback: settings.noCorsFallback !== false,
+      confirmSecurity: Boolean(settings.confirmSecurity),
+    };
+  }
+
+  function applyRemotePayload(data) {
+    if (!data || !Array.isArray(data.routines)) return false;
+    routines = data.routines;
+    if (data.sortMode) settings.sortMode = data.sortMode;
+    if (typeof data.vmToken === 'string') settings.vmToken = data.vmToken;
+    if (typeof data.noCorsFallback === 'boolean') settings.noCorsFallback = data.noCorsFallback;
+    if (typeof data.confirmSecurity === 'boolean') settings.confirmSecurity = data.confirmSecurity;
+    if (data.layout) applyLayout(data.layout);
+    localUpdatedAt = Number(data.updatedAt || Date.now());
+    localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(localUpdatedAt));
+    saveState({ touch: false, push: false });
+    renderRoutines();
+    return true;
+  }
+
+  async function findExistingSyncGist(token) {
+    const res = await fetch('https://api.github.com/gists?per_page=30', {
+      headers: gistHeaders(token),
+    });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const list = await res.json();
+    const match = list.find((g) => g.files && g.files[GIST_FILENAME]);
+    return match ? match.id : null;
+  }
+
+  async function fetchSyncGist(token, gistId) {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      headers: gistHeaders(token),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const gist = await res.json();
+    const file = gist.files?.[GIST_FILENAME];
+    if (!file || !file.content) return null;
+    return JSON.parse(file.content);
+  }
+
+  async function pushToGist(silent = false) {
+    const token = (settings.gistToken || '').trim();
+    if (!token || isSyncing) return;
+    isSyncing = true;
+    setSyncPill('syncing', '☁ Syncing...');
+    try {
+      let gistId = (settings.gistId || '').trim();
+      if (!gistId) {
+        gistId = await findExistingSyncGist(token);
+      }
+      const payload = buildSyncPayload();
+      const body = JSON.stringify({
+        description: 'Alexa Control Panel Sync (Private)',
+        public: false,
+        files: {
+          [GIST_FILENAME]: {
+            content: JSON.stringify(payload, null, 2),
+          },
+        },
+      });
+      const url = gistId
+        ? `https://api.github.com/gists/${encodeURIComponent(gistId)}`
+        : 'https://api.github.com/gists';
+      const method = gistId ? 'PATCH' : 'POST';
+      const res = await fetch(url, { method, headers: gistHeaders(token), body });
+      if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+      const saved = await res.json();
+      if (saved.id && saved.id !== settings.gistId) {
+        settings.gistId = saved.id;
+        if (el.settingGistId) el.settingGistId.value = saved.id;
+        saveState({ touch: false, push: false });
+      }
+      setSyncPill('synced', '☁ Synced');
+      if (!silent) showToast('Synced routines to your private GitHub Gist.', 'success');
+    } catch (err) {
+      setSyncPill('error', '☁ Sync Err');
+      if (!silent) showToast(`Sync push failed: ${err.message}`, 'error');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function syncWithGist({ mode = 'auto', silent = false } = {}) {
+    const token = (settings.gistToken || '').trim();
+    if (!token) {
+      setSyncPill('', '');
+      return;
+    }
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncPill('syncing', '☁ Syncing...');
+    try {
+      let gistId = (settings.gistId || '').trim();
+      if (!gistId) {
+        gistId = await findExistingSyncGist(token);
+        if (gistId) {
+          settings.gistId = gistId;
+          if (el.settingGistId) el.settingGistId.value = gistId;
+          saveState({ touch: false, push: false });
+        }
+      }
+
+      if (!gistId) {
+        isSyncing = false;
+        if (mode === 'pull') {
+          setSyncPill('error', '☁ No Cloud');
+          if (!silent) showToast('No cloud backup Gist found yet. Push from your main device first.', 'warning');
+          return;
+        }
+        await pushToGist(silent);
+        return;
+      }
+
+      const remote = await fetchSyncGist(token, gistId);
+      const remoteTime = Number(remote?.updatedAt || 0);
+
+      if (mode === 'pull' || (mode === 'auto' && remote && remoteTime > localUpdatedAt)) {
+        applyRemotePayload(remote);
+        setSyncPill('synced', '☁ Synced');
+        if (!silent) showToast(`Pulled ${routines.length} routines from cloud.`, 'success');
+      } else if (mode === 'push' || (mode === 'auto' && localUpdatedAt > remoteTime)) {
+        isSyncing = false;
+        await pushToGist(silent);
+        return;
+      } else {
+        setSyncPill('synced', '☁ Synced');
+        if (!silent) showToast('Already up to date.', 'info');
+      }
+    } catch (err) {
+      setSyncPill('error', '☁ Sync Err');
+      if (!silent) showToast(`Cloud sync failed: ${err.message}`, 'error');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function scheduleGistPush() {
+    clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(() => {
+      pushToGist(true);
+    }, 700);
   }
 
   // Theme
@@ -2240,17 +2496,28 @@ code {
     el.settingVmToken.value = settings.vmToken || '';
     el.settingNoCors.checked = settings.noCorsFallback !== false;
     el.settingConfirmSecurity.checked = Boolean(settings.confirmSecurity);
+    if (el.settingGistToken) el.settingGistToken.value = settings.gistToken || '';
+    if (el.settingGistId) el.settingGistId.value = settings.gistId || '';
     openModal(el.settingsModal);
   }
 
   function saveSettings() {
+    const prevToken = settings.gistToken || '';
     settings.vmToken = el.settingVmToken.value.trim();
     settings.noCorsFallback = el.settingNoCors.checked;
     settings.confirmSecurity = el.settingConfirmSecurity.checked;
-    saveState();
+    if (el.settingGistToken) settings.gistToken = el.settingGistToken.value.trim();
+    if (el.settingGistId) settings.gistId = el.settingGistId.value.trim();
+    const tokenChanged = settings.gistToken && settings.gistToken !== prevToken;
+    saveState({ touch: !tokenChanged, push: false });
     renderRoutines();
     closeModal(el.settingsModal);
-    showToast('Settings saved locally.', 'success');
+    if (settings.gistToken) {
+      syncWithGist({ mode: 'auto', silent: false });
+    } else {
+      setSyncPill('', '');
+      showToast('Settings saved locally.', 'success');
+    }
   }
 
   function exportConfig() {
@@ -2439,6 +2706,35 @@ code {
     el.btnDeleteRoutine.addEventListener('click', deleteCurrentRoutine);
 
     el.btnSaveSettings.addEventListener('click', saveSettings);
+    if (el.btnSyncNow) {
+      el.btnSyncNow.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: false, push: false });
+        syncWithGist({ mode: 'auto', silent: false });
+      });
+    }
+    if (el.btnSyncPush) {
+      el.btnSyncPush.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: true, push: false });
+        pushToGist(false);
+      });
+    }
+    if (el.btnSyncPull) {
+      el.btnSyncPull.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: false, push: false });
+        syncWithGist({ mode: 'pull', silent: false });
+      });
+    }
+    if (el.syncStatusPill) {
+      el.syncStatusPill.addEventListener('click', () => {
+        syncWithGist({ mode: 'auto', silent: false });
+      });
+    }
     el.btnExport.addEventListener('click', exportConfig);
     el.inputImport.addEventListener('change', importConfig);
     el.btnResetDefaults.addEventListener('click', resetDefaults);
@@ -2479,6 +2775,11 @@ code {
   bindEvents();
   renderRoutines();
   renderActivityLog();
+  if (settings.gistToken) {
+    syncWithGist({ mode: 'auto', silent: true });
+  } else {
+    setSyncPill('', '');
+  }
 })();
 
 </script>

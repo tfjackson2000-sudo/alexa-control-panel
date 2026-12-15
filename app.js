@@ -7,7 +7,10 @@
     LOG: 'alexa_panel_log_v1',
     THEME: 'alexa_panel_theme_v1',
     LAYOUT: 'alexa_panel_layout_v1',
+    UPDATED_AT: 'alexa_panel_updated_at_v1',
   };
+
+  const GIST_FILENAME = 'alexa-control-panel-sync.json';
 
   const ICONS = [
     '☀️', '🌙', '🏠', '🚪', '🎬', '🍽️', '💻', '💡',
@@ -203,17 +206,22 @@
     noCorsFallback: true,
     confirmSecurity: false,
     sortMode: 'lastUsed', // 'lastUsed' | 'custom'
+    gistToken: '',
+    gistId: '',
   };
 
   // State
   let routines = loadJSON(STORAGE_KEYS.ROUTINES, DEFAULT_ROUTINES);
   let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
   let activityLog = loadJSON(STORAGE_KEYS.LOG, []);
+  let localUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || '0');
   let activeCategory = 'all';
   let searchQuery = '';
   let selectedIcon = '☀️';
   let isReorderMode = false;
   let dragState = null;
+  let syncPushTimer = null;
+  let isSyncing = false;
 
   // DOM Elements
   const el = {
@@ -270,6 +278,12 @@
     settingVmToken: document.getElementById('settingVmToken'),
     settingNoCors: document.getElementById('settingNoCors'),
     settingConfirmSecurity: document.getElementById('settingConfirmSecurity'),
+    settingGistToken: document.getElementById('settingGistToken'),
+    settingGistId: document.getElementById('settingGistId'),
+    btnSyncNow: document.getElementById('btnSyncNow'),
+    btnSyncPush: document.getElementById('btnSyncPush'),
+    btnSyncPull: document.getElementById('btnSyncPull'),
+    syncStatusPill: document.getElementById('syncStatusPill'),
     btnSaveSettings: document.getElementById('btnSaveSettings'),
     btnExport: document.getElementById('btnExport'),
     inputImport: document.getElementById('inputImport'),
@@ -292,10 +306,190 @@
     }
   }
 
-  function saveState() {
+  function saveState(options = {}) {
+    const { touch = true, push = true } = options;
+    if (touch) {
+      localUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(localUpdatedAt));
+    }
     localStorage.setItem(STORAGE_KEYS.ROUTINES, JSON.stringify(routines));
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
     localStorage.setItem(STORAGE_KEYS.LOG, JSON.stringify(activityLog.slice(0, 40)));
+    if (push && settings.gistToken) {
+      scheduleGistPush();
+    }
+  }
+
+  // Private GitHub Gist Auto-Sync
+  function setSyncPill(state, label) {
+    if (!el.syncStatusPill) return;
+    if (!settings.gistToken) {
+      el.syncStatusPill.hidden = true;
+      return;
+    }
+    el.syncStatusPill.hidden = false;
+    el.syncStatusPill.className = `sync-pill ${state}`;
+    el.syncStatusPill.textContent = label;
+  }
+
+  function gistHeaders(token) {
+    return {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    };
+  }
+
+  function buildSyncPayload() {
+    return {
+      updatedAt: localUpdatedAt || Date.now(),
+      routines,
+      sortMode: settings.sortMode || 'lastUsed',
+      layout: localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'compact',
+      vmToken: settings.vmToken || '',
+      noCorsFallback: settings.noCorsFallback !== false,
+      confirmSecurity: Boolean(settings.confirmSecurity),
+    };
+  }
+
+  function applyRemotePayload(data) {
+    if (!data || !Array.isArray(data.routines)) return false;
+    routines = data.routines;
+    if (data.sortMode) settings.sortMode = data.sortMode;
+    if (typeof data.vmToken === 'string') settings.vmToken = data.vmToken;
+    if (typeof data.noCorsFallback === 'boolean') settings.noCorsFallback = data.noCorsFallback;
+    if (typeof data.confirmSecurity === 'boolean') settings.confirmSecurity = data.confirmSecurity;
+    if (data.layout) applyLayout(data.layout);
+    localUpdatedAt = Number(data.updatedAt || Date.now());
+    localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(localUpdatedAt));
+    saveState({ touch: false, push: false });
+    renderRoutines();
+    return true;
+  }
+
+  async function findExistingSyncGist(token) {
+    const res = await fetch('https://api.github.com/gists?per_page=30', {
+      headers: gistHeaders(token),
+    });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const list = await res.json();
+    const match = list.find((g) => g.files && g.files[GIST_FILENAME]);
+    return match ? match.id : null;
+  }
+
+  async function fetchSyncGist(token, gistId) {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      headers: gistHeaders(token),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const gist = await res.json();
+    const file = gist.files?.[GIST_FILENAME];
+    if (!file || !file.content) return null;
+    return JSON.parse(file.content);
+  }
+
+  async function pushToGist(silent = false) {
+    const token = (settings.gistToken || '').trim();
+    if (!token || isSyncing) return;
+    isSyncing = true;
+    setSyncPill('syncing', '☁ Syncing...');
+    try {
+      let gistId = (settings.gistId || '').trim();
+      if (!gistId) {
+        gistId = await findExistingSyncGist(token);
+      }
+      const payload = buildSyncPayload();
+      const body = JSON.stringify({
+        description: 'Alexa Control Panel Sync (Private)',
+        public: false,
+        files: {
+          [GIST_FILENAME]: {
+            content: JSON.stringify(payload, null, 2),
+          },
+        },
+      });
+      const url = gistId
+        ? `https://api.github.com/gists/${encodeURIComponent(gistId)}`
+        : 'https://api.github.com/gists';
+      const method = gistId ? 'PATCH' : 'POST';
+      const res = await fetch(url, { method, headers: gistHeaders(token), body });
+      if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+      const saved = await res.json();
+      if (saved.id && saved.id !== settings.gistId) {
+        settings.gistId = saved.id;
+        if (el.settingGistId) el.settingGistId.value = saved.id;
+        saveState({ touch: false, push: false });
+      }
+      setSyncPill('synced', '☁ Synced');
+      if (!silent) showToast('Synced routines to your private GitHub Gist.', 'success');
+    } catch (err) {
+      setSyncPill('error', '☁ Sync Err');
+      if (!silent) showToast(`Sync push failed: ${err.message}`, 'error');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function syncWithGist({ mode = 'auto', silent = false } = {}) {
+    const token = (settings.gistToken || '').trim();
+    if (!token) {
+      setSyncPill('', '');
+      return;
+    }
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncPill('syncing', '☁ Syncing...');
+    try {
+      let gistId = (settings.gistId || '').trim();
+      if (!gistId) {
+        gistId = await findExistingSyncGist(token);
+        if (gistId) {
+          settings.gistId = gistId;
+          if (el.settingGistId) el.settingGistId.value = gistId;
+          saveState({ touch: false, push: false });
+        }
+      }
+
+      if (!gistId) {
+        isSyncing = false;
+        if (mode === 'pull') {
+          setSyncPill('error', '☁ No Cloud');
+          if (!silent) showToast('No cloud backup Gist found yet. Push from your main device first.', 'warning');
+          return;
+        }
+        await pushToGist(silent);
+        return;
+      }
+
+      const remote = await fetchSyncGist(token, gistId);
+      const remoteTime = Number(remote?.updatedAt || 0);
+
+      if (mode === 'pull' || (mode === 'auto' && remote && remoteTime > localUpdatedAt)) {
+        applyRemotePayload(remote);
+        setSyncPill('synced', '☁ Synced');
+        if (!silent) showToast(`Pulled ${routines.length} routines from cloud.`, 'success');
+      } else if (mode === 'push' || (mode === 'auto' && localUpdatedAt > remoteTime)) {
+        isSyncing = false;
+        await pushToGist(silent);
+        return;
+      } else {
+        setSyncPill('synced', '☁ Synced');
+        if (!silent) showToast('Already up to date.', 'info');
+      }
+    } catch (err) {
+      setSyncPill('error', '☁ Sync Err');
+      if (!silent) showToast(`Cloud sync failed: ${err.message}`, 'error');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function scheduleGistPush() {
+    clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(() => {
+      pushToGist(true);
+    }, 700);
   }
 
   // Theme
@@ -799,17 +993,28 @@
     el.settingVmToken.value = settings.vmToken || '';
     el.settingNoCors.checked = settings.noCorsFallback !== false;
     el.settingConfirmSecurity.checked = Boolean(settings.confirmSecurity);
+    if (el.settingGistToken) el.settingGistToken.value = settings.gistToken || '';
+    if (el.settingGistId) el.settingGistId.value = settings.gistId || '';
     openModal(el.settingsModal);
   }
 
   function saveSettings() {
+    const prevToken = settings.gistToken || '';
     settings.vmToken = el.settingVmToken.value.trim();
     settings.noCorsFallback = el.settingNoCors.checked;
     settings.confirmSecurity = el.settingConfirmSecurity.checked;
-    saveState();
+    if (el.settingGistToken) settings.gistToken = el.settingGistToken.value.trim();
+    if (el.settingGistId) settings.gistId = el.settingGistId.value.trim();
+    const tokenChanged = settings.gistToken && settings.gistToken !== prevToken;
+    saveState({ touch: !tokenChanged, push: false });
     renderRoutines();
     closeModal(el.settingsModal);
-    showToast('Settings saved locally.', 'success');
+    if (settings.gistToken) {
+      syncWithGist({ mode: 'auto', silent: false });
+    } else {
+      setSyncPill('', '');
+      showToast('Settings saved locally.', 'success');
+    }
   }
 
   function exportConfig() {
@@ -998,6 +1203,35 @@
     el.btnDeleteRoutine.addEventListener('click', deleteCurrentRoutine);
 
     el.btnSaveSettings.addEventListener('click', saveSettings);
+    if (el.btnSyncNow) {
+      el.btnSyncNow.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: false, push: false });
+        syncWithGist({ mode: 'auto', silent: false });
+      });
+    }
+    if (el.btnSyncPush) {
+      el.btnSyncPush.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: true, push: false });
+        pushToGist(false);
+      });
+    }
+    if (el.btnSyncPull) {
+      el.btnSyncPull.addEventListener('click', () => {
+        settings.gistToken = el.settingGistToken.value.trim();
+        settings.gistId = el.settingGistId.value.trim();
+        saveState({ touch: false, push: false });
+        syncWithGist({ mode: 'pull', silent: false });
+      });
+    }
+    if (el.syncStatusPill) {
+      el.syncStatusPill.addEventListener('click', () => {
+        syncWithGist({ mode: 'auto', silent: false });
+      });
+    }
     el.btnExport.addEventListener('click', exportConfig);
     el.inputImport.addEventListener('change', importConfig);
     el.btnResetDefaults.addEventListener('click', resetDefaults);
@@ -1038,4 +1272,9 @@
   bindEvents();
   renderRoutines();
   renderActivityLog();
+  if (settings.gistToken) {
+    syncWithGist({ mode: 'auto', silent: true });
+  } else {
+    setSyncPill('', '');
+  }
 })();
